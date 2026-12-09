@@ -106,18 +106,24 @@ async function createLink(request: Request, env: Env, here: URL, canonical: URL)
   if ("error" in target) return json({ error: target.error }, 422);
   const url = target.url.toString();
 
+  // Reputation first, even for URLs we've shortened before: a link made while its domain was
+  // clean must not be handed out again once the domain is flagged. Switch the old one off too.
+  const reputation = await checkReputation(target.url.hostname);
+  if (reputation === "dangerous") {
+    await env.DB.prepare(
+      "UPDATE links SET blocked_at = unixepoch(), blocked_reason = ? WHERE url = ? AND blocked_at IS NULL",
+    )
+      .bind("reputation: flagged as malware/phishing on re-submit", url)
+      .run();
+    return json({ error: "That site is flagged for malware or phishing. No minmoji for it." }, 422);
+  }
+
   const existing = await env.DB.prepare("SELECT code, blocked_at FROM links WHERE url = ?")
     .bind(url)
     .first<{ code: string; blocked_at: number | null }>();
   if (existing?.blocked_at) return json({ error: "That link has been blocked." }, 422);
   if (existing) return json(result(existing.code, url, canonical), 200);
-
-  switch (await checkReputation(target.url.hostname)) {
-    case "dangerous":
-      return json({ error: "That site is flagged for malware or phishing. No minmoji for it." }, 422);
-    case "nonexistent":
-      return json({ error: "That website doesn't seem to exist. Typo?" }, 422);
-  }
+  if (reputation === "nonexistent") return json({ error: "That website doesn't seem to exist. Typo?" }, 422);
 
   for (let length = MIN_LENGTH; length <= MAX_LENGTH; length++) {
     for (let i = 0; i < TRIES_PER_LENGTH; i++) {
