@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>minmoji: links, but emojis</title>
+  <meta name="description" content="Turn any long link into a tiny string of emojis. minmoji.com/🦊🍕🚀">
+  <meta name="theme-color" content="#ffe14d">
+  <meta property="og:title" content="minmoji: links, but emojis">
+  <meta property="og:description" content="Turn any long link into a tiny string of emojis.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="wordmark" href="/" aria-label="minmoji home">
+      minm<span class="wordmark-o" aria-hidden="true">😀</span>ji
+    </a>
+  </header>
+
+  <main>
+    <h1 class="hero">
+      <span class="hero-line">Tiny links.</span>
+      <span class="hero-line hero-pop">Big feelings.</span>
+    </h1>
+    <p class="lede">
+      Paste a monstrous URL. Get back a few emojis.
+      <span class="lede-example">minmoji.com/🦊🍕🚀</span> is the whole link.
+    </p>
+
+    <section class="card" aria-label="Shorten a link">
+      <form class="shrink" novalidate>
+        <label class="sr-only" for="url">Link to shorten</label>
+        <input id="url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
+               spellcheck="false" placeholder="https://paste-a-loooooong-link.example/…" required>
+        <button class="btn btn-go" type="submit">
+          <span class="btn-label">Minmojify!</span> <span class="btn-emoji" aria-hidden="true">✨</span>
+        </button>
+      </form>
+      <p class="oops" role="alert" hidden></p>
+
+      <div class="result" hidden>
+        <div class="slots" aria-hidden="true"></div>
+        <p class="short" aria-live="polite"></p>
+        <div class="actions">
+          <button class="btn btn-copy" type="button">Copy <span aria-hidden="true">📋</span></button>
+          <a class="btn btn-open" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a>
+          <button class="btn btn-again" type="button">Another! <span aria-hidden="true">🔁</span></button>
+        </div>
+        <p class="tip">Add a <b>+</b> to the end to peek before you hop: <span class="tip-peek"></span></p>
+      </div>
+      <div class="turnstile"></div>
+    </section>
+
+    <ul class="stickers" aria-label="Fun facts">
+      <li class="sticker s1"><b>348</b> emojis</li>
+      <li class="sticker s2"><b>42,144,192</b> three-emoji combos</li>
+      <li class="sticker s3"><b>0</b> boring letters</li>
+    </ul>
+  </main>
+
+  <footer class="foot">
+    Suspicious minmoji? Add a <b>+</b> to the end to see where it goes, and report it.<br>
+    Made with 🦜 on Cloudflare · click anywhere for a surprise
+  </footer>
+</body>
+</html>

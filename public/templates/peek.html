@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Peek: where does this minmoji go?</title>
+  <meta name="theme-color" content="#ffe14d">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/peek.js" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="wordmark" href="/" aria-label="minmoji home">minm<span class="wordmark-o" aria-hidden="true">🔍</span>ji</a>
+  </header>
+
+  <main class="peek">
+    <p class="peek-kicker"><span aria-hidden="true">👀</span> Peeking at</p>
+    <h1 class="peek-short" data-slot="short">minmoji.com/🦊🍕🚀</h1>
+    <p class="peek-arrow" aria-hidden="true">⬇️</p>
+
+    <section class="card peek-card" aria-label="Destination">
+      <p class="peek-label">This minmoji goes to</p>
+      <p class="peek-host" data-slot="host">example.com</p>
+      <p class="peek-url" data-slot="url">https://example.com/</p>
+      <p class="peek-meta">Made <span data-slot="age">just now</span></p>
+
+      <div class="actions peek-actions">
+        <a class="btn btn-go" data-slot="go" href="/" rel="noopener noreferrer">Take me there <span aria-hidden="true">🚀</span></a>
+        <button class="btn btn-report" type="button" aria-expanded="false" aria-controls="report">Report <span aria-hidden="true">🚩</span></button>
+      </div>
+
+      <form class="report" id="report" data-code="" hidden>
+        <fieldset>
+          <legend>What's wrong with it?</legend>
+          <label class="chip"><input type="radio" name="reason" value="phishing" required> <span aria-hidden="true">🎣</span> Phishing</label>
+          <label class="chip"><input type="radio" name="reason" value="malware"> <span aria-hidden="true">🦠</span> Malware</label>
+          <label class="chip"><input type="radio" name="reason" value="spam"> <span aria-hidden="true">🥫</span> Spam</label>
+          <label class="chip"><input type="radio" name="reason" value="other"> <span aria-hidden="true">🤔</span> Other</label>
+        </fieldset>
+        <label class="sr-only" for="details">Details (optional)</label>
+        <textarea id="details" name="details" rows="2" maxlength="1000" placeholder="Anything else we should know? (optional)"></textarea>
+        <button class="btn btn-send" type="submit">Send report</button>
+        <p class="report-status" role="status"></p>
+      </form>
+    </section>
+
+    <p class="peek-fine">
+      Only continue if you trust <b data-slot="host">example.com</b>. minmoji checks every link against
+      Cloudflare's malware and phishing lists, but no list catches everything.
+    </p>
+  </main>
+</body>
+</html>

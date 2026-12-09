@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "minmoji",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+
+  // The worker runs in front of every request (redirecting www/http, adding security
+  // headers, handling emoji codes) and serves files from public/ via the ASSETS binding.
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
+
+  "vars": {
+    // Where everything should live. www.<host> and http:// get 301'd here.
+    "CANONICAL_ORIGIN": "https://minmoji.com",
+    // Public Turnstile site key (widget for minmoji.com). Its secret lives in the
+    // TURNSTILE_SECRET_KEY Worker secret. With a site key but no secret, link creation
+    // fails closed. Set this to "" to switch Turnstile off entirely.
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGm6ZTJZVTfeJXSg",
+    // Comma-separated hostnames a token may come from (checked against siteverify).
+    "TURNSTILE_HOSTNAMES": "minmoji.com"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "minmoji",
+      "database_id": "aabe4307-2fe9-4d67-a1bf-0ae4aad7a24b"
+    }
+  ],
+
+  // Per-IP limits on creating links and on filing reports (redirects are not limited).
+  "ratelimits": [
+    { "name": "CREATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
+  ],
+
+  "routes": [
+    { "pattern": "minmoji.com", "custom_domain": true },
+    { "pattern": "www.minmoji.com", "custom_domain": true }
+  ],
+  // One public origin only: no <name>.<account>.workers.dev or preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Without this, `wrangler dev` presents requests as http://minmoji.com/…, which the
+  // canonical redirect would bounce to production.
+  "dev": { "port": 8787, "host": "localhost:8787" }
+}

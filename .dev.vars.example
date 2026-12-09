@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local dev. These are Cloudflare's public Turnstile TEST keys:
+# site key 1x…AA always passes; swap the secret for 2x0000000000000000000000000000000AA
+# to see rejections. Test-key siteverify responses report hostname "example.com".
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+TURNSTILE_HOSTNAMES=example.com
