@@ -231,10 +231,12 @@ function age(createdAt: number): string {
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' https://challenges.cloudflare.com",
+  // challenges.cloudflare.com: Turnstile. cloudflareinsights.com: Cloudflare Web Analytics,
+  // which the zone injects into HTML responses.
+  "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
   "frame-src https://challenges.cloudflare.com",
   "img-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "frame-ancestors 'none'",
   "base-uri 'none'",
   "form-action 'self'",
