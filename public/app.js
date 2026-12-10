@@ -529,8 +529,8 @@ buyBtn?.addEventListener("click", async () => {
       buyBtn.disabled = false;
       return;
     }
-    // So the cancel page can let go of the code straight away.
-    sessionStorage.setItem(HOLD_KEY, JSON.stringify({ code, kind, token: data.release }));
+    // So backing out can let go of the code straight away, and put everything back as it was.
+    sessionStorage.setItem(HOLD_KEY, JSON.stringify({ code, kind, url, session: data.session, token: data.release }));
     rigStatus.textContent = "Off to checkout… 🛒";
     location.assign(data.checkout);
   } catch (err) {
@@ -579,19 +579,30 @@ async function welcomeBack(sessionId) {
   showError("Payment's in, but your minmoji is still warming up. Refresh this page in a minute.");
 }
 
-/** Back from Stripe Checkout without paying: free the code, and put their picks back. */
+/** Back from Stripe Checkout without paying: free the code, and put their link and picks back. */
 async function backedOut() {
   history.replaceState(null, "", "/");
   const hold = JSON.parse(sessionStorage.getItem(HOLD_KEY) ?? "null");
   sessionStorage.removeItem(HOLD_KEY);
   if (!hold) return;
-  await fetch("/api/vanity/release", {
+  if (!input.value) input.value = hold.url ?? "";
+
+  const ask = (path, init) => fetch(path, init).then((r) => r.json()).catch(() => ({}));
+  const { released } = await ask("/api/vanity/release", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code: hold.code, token: hold.token }),
-  }).catch(() => {});
-  yay.textContent = `No charge. ${hold.code} is back in the vault if you change your mind.`;
-  yay.hidden = false;
+  });
+  // Nothing to release? They may have paid and then pressed Back, so don't say "no charge" on a guess.
+  const status = released ? "expired" : (await ask(`/api/vanity/session?id=${encodeURIComponent(hold.session)}`)).status;
+  if (status === "ready") {
+    closeRig();
+    return welcomeBack(hold.session);
+  }
+  if (status === "expired") {
+    yay.textContent = `No charge. ${hold.code} is back in the vault if you change your mind.`;
+    yay.hidden = false;
+  }
   await openRig({ code: hold.code, kind: hold.kind });
 }
 
@@ -599,7 +610,10 @@ if (shopOpen) {
   $(".rig-cta").hidden = false;
   const params = new URLSearchParams(location.search);
   if (params.has("bought")) welcomeBack(params.get("bought"));
-  else if (params.has("cancelled")) backedOut();
+  // A leftover hold means they left checkout with the browser's Back button, not Stripe's link.
+  else if (params.has("cancelled") || sessionStorage.getItem(HOLD_KEY)) backedOut();
+  // …and Back can also bring this page back from memory, without running it again.
+  addEventListener("pageshow", (e) => e.persisted && sessionStorage.getItem(HOLD_KEY) && backedOut());
 }
 
 fillSky();

@@ -205,7 +205,7 @@ async function checkout(request: Request, env: Env, here: URL, canonical: URL): 
     .bind(session.id, code, releaseToken)
     .run();
 
-  return json({ checkout: session.url, code, release: releaseToken }, 201);
+  return json({ checkout: session.url, session: session.id, code, release: releaseToken }, 201);
 }
 
 /** The buyer came back via cancel_url: expire their session and free the code. */
@@ -224,14 +224,14 @@ async function release(request: Request, env: Env): Promise<Response> {
     if (session.status === "complete") {
       // Paid after all (e.g. in another tab). Don't let go of a code someone owns.
       await fulfill(env, session);
-      return json({ ok: true, bought: true }, 200);
+      return json({ ok: true }, 200);
     }
     if (session.status === "open") {
       await stripe(cfg, "POST", `/v1/checkout/sessions/${session.id}/expire`);
     }
   }
   await env.DB.prepare("DELETE FROM reservations WHERE code = ? AND release_token = ?").bind(code, token).run();
-  return json({ ok: true }, 200);
+  return json({ ok: true, released: true }, 200);
 }
 
 /** The buyer's browser landing back from Checkout asks whether their minmoji is live. */
