@@ -14,32 +14,32 @@
  * so the order doesn't matter for lookup, but removing one would make its codes unparseable.
  * Appending is safe.
  */
-export const ALPHABET: readonly string[] = Array.from(
-  // animals
-  "🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🦆🦅🦉🦇🐺🐗🐴🦄🐝🐛🦋🐌🐞🐜🦂🐢🐍🦎🦖🦕🐙🦑🦐🦀🐡🐠🐬🐳🦈🐊🦓🦍🐘🦏🐪🦒🦘🐑🐐🦌🦃🦚🦜🦢🦩🦔🦦🦥🦝🦛🦙🦞" +
-    // nature & sky
-    "🌵🌲🌴🍀🍁🍄🌷🌹🌻🌸🌺🌾🌰🌍🌙🌞⭐🌈⚡🔥💧🌊⛄🌋🌀🪐" +
-    // food & drink
-    "🍎🍐🍊🍋🍌🍉🍇🍓🍒🍍🥥🥝🍅🥑🥦🥕🌽🥒🥔🧅🧄🥐🥖🥨🧀🥚🥞🥓🍗🍔🍟🍕🌭🥪🌮🌯🍿🍣🍙🍜🍩🍪🎂🧁🍫🍬🍭🍯🍦🥜🥛☕🍵🥤🧂🥟🥗🍝🥯🧇🧃" +
-    // sports, games & music
-    "⚽🏀🏈⚾🎾🏐🎱🏓🏸🥊🎯🎳🎮🎲🧩🎸🎹🎺🎻🥁🎷🎤🎧🎨🎬🎪🎭🃏🀄" +
-    // party & stuff
-    "🎁🎈🎉🎀🏆🏅👑🎩👓👟👠👢🧢🧦🧤🧣👕👖👗🎒👜💍💎🔔🔑🔒🔨🔧🧲🔭🔬💡🔦🧯🧸🪁🪀🧭⌛⏰📱💻📷📺📻💾💿📚📌📎📏📦📫🧪🧬🧹🧺🧼🛁🚿🪑🚪" +
-    // travel & places
-    "⚓⛵🚀🚁🚂🚗🚕🚌🚑🚒🚓🚜🚲🛴🛹🚦🛸🗿🗽🗼🏰🏠⛺🎡🎢🌉⛲🗻💰🎃🎄" +
-    // characters & bodies
-    "🤖👻👽🤡👾🎅🦷👀👂👃👍👋👏✋💪🧠🦴" +
-    // faces
-    "😀😂😍😎🤔😴😡😱🤯🥶🥵🤠🥳😇😈🤓😭🤢🙃😉🤑🥺😬🤐🤧😷" +
-    // symbols & odds and ends
-    "💯💤💥💫💬💖✨🎵🔮🧿🏁🚩🔋🧊🧱🎏🎐🏮🧧🎫🚧🛒🧳☔🔱🎴",
-);
+export const GROUPS: readonly { name: string; emojis: readonly string[] }[] = [
+  { name: "Animals", emojis: "🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🦆🦅🦉🦇🐺🐗🐴🦄🐝🐛🦋🐌🐞🐜🦂🐢🐍🦎🦖🦕🐙🦑🦐🦀🐡🐠🐬🐳🦈🐊🦓🦍🐘🦏🐪🦒🦘🐑🐐🦌🦃🦚🦜🦢🦩🦔🦦🦥🦝🦛🦙🦞" },
+  { name: "Nature", emojis: "🌵🌲🌴🍀🍁🍄🌷🌹🌻🌸🌺🌾🌰🌍🌙🌞⭐🌈⚡🔥💧🌊⛄🌋🌀🪐" },
+  { name: "Food", emojis: "🍎🍐🍊🍋🍌🍉🍇🍓🍒🍍🥥🥝🍅🥑🥦🥕🌽🥒🥔🧅🧄🥐🥖🥨🧀🥚🥞🥓🍗🍔🍟🍕🌭🥪🌮🌯🍿🍣🍙🍜🍩🍪🎂🧁🍫🍬🍭🍯🍦🥜🥛☕🍵🥤🧂🥟🥗🍝🥯🧇🧃" },
+  { name: "Play", emojis: "⚽🏀🏈⚾🎾🏐🎱🏓🏸🥊🎯🎳🎮🎲🧩🎸🎹🎺🎻🥁🎷🎤🎧🎨🎬🎪🎭🃏🀄" },
+  { name: "Stuff", emojis: "🎁🎈🎉🎀🏆🏅👑🎩👓👟👠👢🧢🧦🧤🧣👕👖👗🎒👜💍💎🔔🔑🔒🔨🔧🧲🔭🔬💡🔦🧯🧸🪁🪀🧭⌛⏰📱💻📷📺📻💾💿📚📌📎📏📦📫🧪🧬🧹🧺🧼🛁🚿🪑🚪" },
+  { name: "Places", emojis: "⚓⛵🚀🚁🚂🚗🚕🚌🚑🚒🚓🚜🚲🛴🛹🚦🛸🗿🗽🗼🏰🏠⛺🎡🎢🌉⛲🗻💰🎃🎄" },
+  { name: "Characters", emojis: "🤖👻👽🤡👾🎅🦷👀👂👃👍👋👏✋💪🧠🦴" },
+  { name: "Faces", emojis: "😀😂😍😎🤔😴😡😱🤯🥶🥵🤠🥳😇😈🤓😭🤢🙃😉🤑🥺😬🤐🤧😷" },
+  { name: "Symbols", emojis: "💯💤💥💫💬💖✨🎵🔮🧿🏁🚩🔋🧊🧱🎏🎐🏮🧧🎫🚧🛒🧳☔🔱🎴" },
+].map((g) => ({ name: g.name, emojis: Array.from(g.emojis) }));
+
+/** Every emoji, in group order. Groups are for the picker; the alphabet is what codes use. */
+export const ALPHABET: readonly string[] = GROUPS.flatMap((g) => g.emojis);
 
 const INDEX = new Map(ALPHABET.map((e, i) => [e, i]));
 
-/** Shortest code we hand out. 348^3 ≈ 42M combinations before we need a 4th emoji. */
+/**
+ * Shortest *random* code we hand out: 348^3 ≈ 42M combinations before we need a 4th emoji.
+ * Shorter codes are never random. 2 emojis are Rare (paid, rented yearly) and 1 emoji is
+ * Legendary (reserved), so that space stays clean for vanity codes.
+ */
 export const MIN_LENGTH = 3;
 export const MAX_LENGTH = 8;
+/** Shortest code a URL may contain (vanity codes included). */
+export const MIN_PARSE_LENGTH = 1;
 
 /** Uniformly random code of `length` emojis (rejection sampling, so no modulo bias). */
 export function randomCode(length: number): string {
@@ -71,6 +71,6 @@ export function parseCode(raw: string): string | null {
   }
   s = s.replace(/[︎️\s/]/g, "");
   const chars = Array.from(s);
-  if (chars.length < MIN_LENGTH || chars.length > MAX_LENGTH) return null;
+  if (chars.length < MIN_PARSE_LENGTH || chars.length > MAX_LENGTH) return null;
   return chars.every((c) => INDEX.has(c)) ? chars.join("") : null;
 }

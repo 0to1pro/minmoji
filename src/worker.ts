@@ -1,12 +1,14 @@
 import { canonicalRedirect } from "./canonical";
 import { MAX_LENGTH, MIN_LENGTH, parseCode, randomCode } from "./emoji";
+import { clientIp, json, methodNotAllowed, readJson, turnstileConfig } from "./http";
 import { checkReputation, normalizeTarget, verifyTurnstile } from "./safety";
+import { shop, shopOpen } from "./shop";
 
 /** Collisions to tolerate at one length before we add another emoji. */
 const TRIES_PER_LENGTH = 4;
 const REPORT_REASONS = new Set(["phishing", "malware", "spam", "other"]);
 
-type Link = { url: string; created_at: number; blocked_at: number | null };
+type Link = { url: string; created_at: number; blocked_at: number | null; expired_at: number | null };
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {
@@ -30,6 +32,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext, url: URL
   if (pathname === "/api/reports") {
     return request.method === "POST" ? createReport(request, env, ctx) : methodNotAllowed();
   }
+  const shopped = await shop(request, env, url, canonical);
+  if (shopped) return shopped;
   if (pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
   if (pathname.startsWith("/templates/")) return notFound(env, url);
 
@@ -43,19 +47,18 @@ async function route(request: Request, env: Env, ctx: ExecutionContext, url: URL
 
   const asset = await env.ASSETS.fetch(request);
   if (asset.status === 404) return notFound(env, url);
-  if ((pathname === "/" || pathname === "/index.html") && env.TURNSTILE_SITE_KEY) {
-    return injectTurnstileKey(asset, env.TURNSTILE_SITE_KEY);
-  }
+  if (pathname === "/" || pathname === "/index.html") return injectHomeMeta(asset, env);
   return asset;
 }
 
 // ---------- visiting a minmoji ----------
 
 async function visit(code: string, peek: boolean, env: Env, ctx: ExecutionContext, here: URL): Promise<Response> {
-  const link = await env.DB.prepare("SELECT url, created_at, blocked_at FROM links WHERE code = ?")
+  const link = await env.DB.prepare("SELECT url, created_at, blocked_at, expired_at FROM links WHERE code = ?")
     .bind(code)
     .first<Link>();
-  if (!link) return notFound(env, here);
+  // expired_at: a rare code whose rental ended. It's gone, as far as visitors are concerned.
+  if (!link || link.expired_at) return notFound(env, here);
   if (link.blocked_at) return blockedPage(env, here);
 
   // Re-check on every visit (cached for an hour): a domain that was clean when the
@@ -80,22 +83,14 @@ async function block(env: Env, code: string, reason: string): Promise<void> {
 // ---------- API: create a link ----------
 
 async function createLink(request: Request, env: Env, here: URL, canonical: URL): Promise<Response> {
-  const ip = request.headers.get("CF-Connecting-IP");
+  const ip = clientIp(request);
   const { success } = await env.CREATE_LIMITER.limit({ key: `create:${ip ?? "local"}` });
   if (!success) return json({ error: "Whoa, slow down! Try again in a minute." }, 429);
 
   const body = await readJson(request);
   if (!body) return json({ error: 'Send JSON like {"url": "https://…"}' }, 400);
 
-  const human = await verifyTurnstile(
-    {
-      siteKey: env.TURNSTILE_SITE_KEY,
-      secret: env.TURNSTILE_SECRET_KEY,
-      hostnames: env.TURNSTILE_HOSTNAMES.split(",").map((h) => h.trim()).filter(Boolean),
-    },
-    body.turnstile,
-    ip,
-  );
+  const human = await verifyTurnstile(turnstileConfig(env), body.turnstile, ip);
   if (!human.ok) {
     console.warn(`turnstile: ${human.reason}`);
     return json({ error: "We couldn't tell you're human. Reload and try again?" }, 403);
@@ -118,18 +113,24 @@ async function createLink(request: Request, env: Env, here: URL, canonical: URL)
     return json({ error: "That site is flagged for malware or phishing. No minmoji for it." }, 422);
   }
 
-  const existing = await env.DB.prepare("SELECT code, blocked_at FROM links WHERE url = ?")
+  // Any link to this URL switched off (free or paid) means no new one either.
+  const blocked = await env.DB.prepare("SELECT 1 FROM links WHERE url = ? AND blocked_at IS NOT NULL LIMIT 1").bind(url).first();
+  if (blocked) return json({ error: "That link has been blocked." }, 422);
+  // The same URL always gets the same random code. (Paid vanity codes don't count.)
+  const existing = await env.DB.prepare("SELECT code FROM links WHERE url = ? AND kind = 'random'")
     .bind(url)
-    .first<{ code: string; blocked_at: number | null }>();
-  if (existing?.blocked_at) return json({ error: "That link has been blocked." }, 422);
+    .first<{ code: string }>();
   if (existing) return json(result(existing.code, url, canonical), 200);
   if (reputation === "nonexistent") return json({ error: "That website doesn't seem to exist. Typo?" }, 422);
 
   for (let length = MIN_LENGTH; length <= MAX_LENGTH; length++) {
     for (let i = 0; i < TRIES_PER_LENGTH; i++) {
       const code = randomCode(length);
+      // Skip codes someone is in the middle of buying.
       const inserted = await env.DB.prepare(
-        "INSERT INTO links (code, url) VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING code",
+        `INSERT INTO links (code, url) SELECT ?1, ?2
+           WHERE NOT EXISTS (SELECT 1 FROM reservations WHERE code = ?1 AND expires_at > unixepoch())
+         ON CONFLICT DO NOTHING RETURNING code`,
       )
         .bind(code, url)
         .first<{ code: string }>();
@@ -137,7 +138,9 @@ async function createLink(request: Request, env: Env, here: URL, canonical: URL)
 
       // Nothing inserted: either the code was taken, or someone shortened the same URL
       // a moment ago. In the second case, hand back their code.
-      const raced = await env.DB.prepare("SELECT code FROM links WHERE url = ?").bind(url).first<{ code: string }>();
+      const raced = await env.DB.prepare("SELECT code FROM links WHERE url = ? AND kind = 'random'")
+        .bind(url)
+        .first<{ code: string }>();
       if (raced) return json(result(raced.code, url, canonical), 200);
     }
   }
@@ -151,7 +154,7 @@ function result(code: string, url: string, canonical: URL) {
 // ---------- API: report a link ----------
 
 async function createReport(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+  const ip = clientIp(request) ?? "local";
   const { success } = await env.CREATE_LIMITER.limit({ key: `report:${ip}` });
   if (!success) return json({ error: "Too many reports. Try again in a minute." }, 429);
 
@@ -161,7 +164,9 @@ async function createReport(request: Request, env: Env, ctx: ExecutionContext): 
   const details = typeof body?.details === "string" ? body.details.trim().slice(0, 1000) || null : null;
   if (!code || !reason) return json({ error: "Tell us which minmoji and what's wrong with it." }, 422);
 
-  const link = await env.DB.prepare("SELECT url FROM links WHERE code = ?").bind(code).first<{ url: string }>();
+  const link = await env.DB.prepare("SELECT url FROM links WHERE code = ? AND expired_at IS NULL")
+    .bind(code)
+    .first<{ url: string }>();
   if (!link) return json({ error: "No such minmoji." }, 404);
 
   await env.DB.prepare("INSERT INTO reports (code, reason, details) VALUES (?, ?, ?)").bind(code, reason, details).run();
@@ -213,13 +218,16 @@ async function peekPage(env: Env, here: URL, code: string, link: Link): Promise<
   return res;
 }
 
-function injectTurnstileKey(page: Response, siteKey: string): Response {
+/** Tell the homepage script what's switched on: Turnstile (and its public key), the shop. */
+function injectHomeMeta(page: Response, env: Env): Response {
+  const metas: string[] = [];
+  if (env.TURNSTILE_SITE_KEY) {
+    metas.push(`<meta name="turnstile-sitekey" content="${env.TURNSTILE_SITE_KEY.replace(/[^\w-]/g, "")}">`);
+  }
+  if (shopOpen(env)) metas.push(`<meta name="minmoji-shop" content="open">`);
+  if (!metas.length) return page;
   return new HTMLRewriter()
-    .on("head", {
-      element(el) {
-        el.append(`<meta name="turnstile-sitekey" content="${siteKey.replace(/[^\w-]/g, "")}">`, { html: true });
-      },
-    })
+    .on("head", { element: (el) => void el.append(metas.join(""), { html: true }) })
     .transform(page);
 }
 
@@ -257,21 +265,4 @@ function withSecurityHeaders(res: Response, url: URL): Response {
   if (h.get("Content-Type")?.startsWith("text/html")) h.set("Content-Security-Policy", CSP);
   if (url.pathname.startsWith("/fonts/")) h.set("Cache-Control", "public, max-age=31536000, immutable");
   return out;
-}
-
-async function readJson(request: Request): Promise<Record<string, unknown> | null> {
-  try {
-    const body = await request.json();
-    return body && typeof body === "object" ? (body as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
-function methodNotAllowed(): Response {
-  return json({ error: "Method not allowed" }, 405, { Allow: "POST" });
-}
-
-function json(data: unknown, status: number, headers: Record<string, string> = {}): Response {
-  return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }

@@ -5,3 +5,6 @@ node_modules/
 .DS_Store
 .idea
 .tool-versions
+
+# Private planning notes
+ROADMAP.md

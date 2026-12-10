@@ -41,7 +41,42 @@
           <span class="btn-label">Minmojify!</span> <span class="btn-emoji" aria-hidden="true">✨</span>
         </button>
       </form>
+      <p class="rig-cta" hidden>
+        <span>Want <i>specific</i> emojis?</span>
+        <button class="btn btn-rig" type="button" aria-expanded="false" aria-controls="rig">
+          Rig the reels <span aria-hidden="true">🪄</span>
+        </button>
+      </p>
       <p class="oops" role="alert" hidden></p>
+      <p class="yay" role="status" hidden></p>
+
+      <section class="rig" id="rig" aria-labelledby="rig-title" hidden>
+        <div class="rig-head">
+          <h2 class="rig-title" id="rig-title">Rig the reels <span aria-hidden="true">🪄</span></h2>
+          <button class="rig-close" type="button" aria-label="Close the emoji picker">✕</button>
+        </div>
+        <p class="rig-how">Pick your emojis, paste your link up top, and it's yours.</p>
+        <div class="rig-tiers" role="radiogroup" aria-label="Kind of minmoji">
+          <label class="chip tier"><input type="radio" name="tier" value="rigged" checked>
+            <b>Rigged</b> 3 emojis · <span data-price="rigged"></span> once</label>
+          <label class="chip tier"><input type="radio" name="tier" value="rare">
+            <b>Rare</b> 2 emojis · <span data-price="rare"></span>/year</label>
+          <span class="chip tier tier-soon" aria-disabled="true"><b>Legendary</b> 1 emoji · soon <span aria-hidden="true">👑</span></span>
+        </div>
+        <div class="slots rig-slots" role="group" aria-label="Your emojis (tap one to clear it)"></div>
+        <p class="rig-status" aria-live="polite"></p>
+        <div class="rig-groups" aria-label="Jump to"></div>
+        <div class="rig-grid" tabindex="-1"></div>
+        <div class="actions">
+          <button class="btn btn-dice" type="button">Surprise me <span aria-hidden="true">🎲</span></button>
+          <button class="btn btn-buy" type="button" disabled>Buy it <span aria-hidden="true">💸</span></button>
+        </div>
+        <p class="rig-fine">
+          Checkout by Stripe. Rare minmojis renew yearly until you cancel; when a rental ends, the link
+          stops and the code rests for six months before anyone else can have it. Paid links get the
+          same phishing checks as free ones.
+        </p>
+      </section>
 
       <div class="result" hidden>
         <div class="slots" aria-hidden="true"></div>

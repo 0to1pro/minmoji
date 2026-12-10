@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALPHABET, MAX_LENGTH, MIN_LENGTH, parseCode, randomCode } from "../src/emoji";
+import { ALPHABET, GROUPS, MAX_LENGTH, MIN_LENGTH, parseCode, randomCode } from "../src/emoji";
 
 describe("ALPHABET", () => {
   it("is single-codepoint, emoji-presentation, and unique", () => {
@@ -8,6 +8,11 @@ describe("ALPHABET", () => {
       expect(e).toMatch(/^\p{Emoji_Presentation}$/u);
     }
     expect(new Set(ALPHABET).size).toBe(ALPHABET.length);
+  });
+
+  it("is exactly the picker's groups, in order", () => {
+    expect(GROUPS.flatMap((g) => g.emojis)).toEqual(ALPHABET);
+    expect(ALPHABET).toHaveLength(348); // append-only: this only ever grows
   });
 
   it("is big enough for short codes", () => {
@@ -42,10 +47,14 @@ describe("parseCode", () => {
     expect(parseCode(" 🦊 🍕 🚀 ")).toBe("🦊🍕🚀");
   });
 
+  it("accepts the short vanity lengths (they're sold, never random)", () => {
+    expect(parseCode("🦊🍕")).toBe("🦊🍕");
+    expect(parseCode("🦖")).toBe("🦖");
+  });
+
   it("rejects anything else", () => {
     expect(parseCode("")).toBeNull();
     expect(parseCode("abc")).toBeNull();
-    expect(parseCode("🦊🍕")).toBeNull(); // too short
     expect(parseCode("🦊".repeat(MAX_LENGTH + 1))).toBeNull();
     expect(parseCode("🦊🍕🔫")).toBeNull(); // not in alphabet
     expect(parseCode("🦊🍕🚀.png")).toBeNull();
