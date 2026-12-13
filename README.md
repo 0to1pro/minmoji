@@ -126,3 +126,7 @@ npx wrangler d1 execute minmoji --remote --command \
 npx wrangler d1 execute minmoji --remote --command \
   "UPDATE links SET blocked_at = unixepoch(), blocked_reason = 'manual: phishing' WHERE code = '…'"
 ```
+
+---
+
+Made by [0 to 1 Pro](https://0to1.pro/).
