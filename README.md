@@ -68,30 +68,34 @@ How a purchase works (`src/shop.ts`):
 
 Paid links are re-checked on every visit like any other and get switched off the same way. Payment doesn't buy an exemption.
 
+### Which Stripe account
+
+minmoji has its **own Stripe account**, so Checkout, receipts, the customer portal and card statements (`MINMOJI.COM`) all say minmoji. It shares a Stripe login with the operator's other businesses, but no account and no keys. Local testing uses that account's **`minmoji dev`** sandbox, not the account's old test mode. There is no staging sandbox, because the shop never runs on test keys anywhere but your machine.
+
 ### Testing with Stripe (locally only)
 
 **Never put test keys on production.** Any pair of keys opens the shop to everyone, and in test mode anyone can claim real codes for free with Stripe's public test card.
 
-1. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli), run `stripe login`, then leave this running (it prints a `whsec_…` secret):
+1. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli) and log in to the `minmoji dev` sandbox under its own profile (`stripe login --project-name minmoji-dev`). Then leave this running (it prints a `whsec_…` secret):
    ```sh
-   stripe listen --forward-to localhost:8787/api/stripe/webhook
+   stripe listen --project-name minmoji-dev --forward-to localhost:8787/api/stripe/webhook
    ```
-2. In `.dev.vars` (gitignored), set `STRIPE_SECRET_KEY` to your `sk_test_…` key and `STRIPE_WEBHOOK_SECRET` to that `whsec_…` secret.
+2. In `.dev.vars` (gitignored), set `STRIPE_SECRET_KEY` to the `minmoji dev` sandbox's `sk_test_…` key and `STRIPE_WEBHOOK_SECRET` to that `whsec_…` secret.
 3. Run `npx wrangler d1 migrations apply minmoji --local`, then `npm run dev`, and buy a Rigged and a Rare code with card `4242 4242 4242 4242`.
 
 ### Turning it on
 
 The shop stays closed (`503`, and no button on the homepage) until **both** secrets exist, so deploy first (`npm run deploy`, which also applies the migrations), then:
 
-1. In the Stripe Dashboard, in **live mode**, add a webhook endpoint `https://minmoji.com/api/stripe/webhook` with the events
+1. In the Stripe Dashboard, switch to the **minmoji** account in **live mode**. If it doesn't exist yet, create it from the account switcher (**Create account**), then set its statement descriptor (`MINMOJI.COM`), public details and branding. Add a webhook endpoint `https://minmoji.com/api/stripe/webhook` with the events
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `customer.subscription.deleted`.
-2. Before selling Rare codes, turn on Stripe's no-code customer portal with cancellation **at the end of the billing period**, put its login link in `STRIPE_PORTAL_URL` (`wrangler.jsonc`) and redeploy. Buyers see it after paying.
+2. Before selling Rare codes, turn on Stripe's no-code customer portal in the minmoji account, with cancellation **at the end of the billing period**, put its login link in `STRIPE_PORTAL_URL` (`wrangler.jsonc`) and redeploy. Buyers see it after paying.
 3. Store that endpoint's signing secret and the **live** API key as Worker secrets (each command prompts for the value, so it never lands in your shell history). The shop opens as soon as both are set:
    ```sh
    npx wrangler secret put STRIPE_WEBHOOK_SECRET  # whsec_… from step 1
    npx wrangler secret put STRIPE_SECRET_KEY      # sk_live_…
    ```
-   A restricted key (`rk_live_…`) works if it can write Checkout Sessions, Refunds and Subscriptions.
+   A restricted key (`rk_live_…`, named `minmoji-prod`) works if it can write Checkout Sessions, Refunds and Subscriptions. Prefer it: it's the minmoji account's own key, and organization-wide keys never go into the Worker.
 
 Migration `0003_vanity.sql` rebuilds `links` to relax `url UNIQUE`; every link and report is kept.
 
