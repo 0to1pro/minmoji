@@ -87,7 +87,7 @@ minmoji has its **own Stripe account**, so Checkout, receipts, the customer port
 
 The shop stays closed (`503`, and no button on the homepage) until **both** secrets exist, so deploy first (`npm run deploy`, which also applies the migrations), then:
 
-1. In the Stripe Dashboard, switch to the **minmoji** account in **live mode**. If it doesn't exist yet, create it from the account switcher (**Create account**), then set its statement descriptor (`MINMOJI.COM`), public details and branding. Add a webhook endpoint `https://minmoji.com/api/stripe/webhook` with the events
+1. In the Stripe Dashboard, switch to the **minmoji** account in **live mode**. If it doesn't exist yet, create it from the account picker (**Create new account**), then set its statement descriptor (`MINMOJI.COM`), public details and branding. Add a webhook endpoint `https://minmoji.com/api/stripe/webhook` with the events
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `customer.subscription.deleted`.
 2. Before selling Rare codes, turn on Stripe's no-code customer portal in the minmoji account, with cancellation **at the end of the billing period**, put its login link in `STRIPE_PORTAL_URL` (`wrangler.jsonc`) and redeploy. Buyers see it after paying.
 3. Store that endpoint's signing secret and the **live** API key as Worker secrets (each command prompts for the value, so it never lands in your shell history). The shop opens as soon as both are set:
