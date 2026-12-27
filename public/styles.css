@@ -750,3 +750,33 @@ body.danger .btn-go { background: var(--mint); color: var(--ink); -webkit-text-s
 .btn-buy[disabled]:hover { transform: none; }
 
 .rig-fine { margin: 16px 0 0; font-size: 14px; font-weight: 600; opacity: 0.65; text-align: center; text-wrap: balance; }
+.rig-fine a { color: inherit; }
+
+/* ---------- terms, privacy, refunds ---------- */
+
+.legal { width: min(760px, 100%); }
+.legal-title {
+  margin: 0 0 24px;
+  font-size: clamp(44px, 8vw, 76px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+.legal-card {
+  transform: none;
+  padding: clamp(20px, 4vw, 40px);
+  font-size: 18px;
+  font-weight: 450;
+  line-height: 1.55;
+}
+.legal-card > :first-child { margin-top: 0; }
+.legal-card > :last-child { margin-bottom: 0; }
+.legal-card h2 { margin: 36px 0 8px; font-size: 25px; line-height: 1.15; font-weight: 800; letter-spacing: -0.025em; }
+.legal-card p { margin: 10px 0; }
+.legal-card ul { margin: 10px 0; padding-left: 1.2em; }
+.legal-card li { margin: 7px 0; }
+.legal-card b { font-weight: 750; }
+.legal-card a { color: var(--blue); font-weight: 650; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.legal-card a:focus-visible, .foot a:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+.legal-date { font-size: 15px; font-weight: 600; opacity: 0.7; }
+.legal-lead { font-size: 21px; line-height: 1.4; font-weight: 600; }
