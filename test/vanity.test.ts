@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseVanity, prices, TIERS } from "../src/vanity";
+import { parseVanity, prices, productName, TIERS } from "../src/vanity";
 
 describe("parseVanity", () => {
   it("wants exactly 3 emojis for rigged and 2 for rare", () => {
@@ -29,5 +29,12 @@ describe("tiers and prices", () => {
       rigged: 300,
       rare: 1500,
     });
+  });
+
+  it("puts the yearly price in a rare code's name, for Stripe's renewal emails", () => {
+    const p = { currency: "usd", rigged: 300, rare: 1500 };
+    expect(productName("rare", "🦊🍕", p)).toBe("Rare minmoji 🦊🍕 ($15 per year)");
+    expect(productName("rare", "🦊🍕", { ...p, rare: 1250 })).toBe("Rare minmoji 🦊🍕 ($12.50 per year)");
+    expect(productName("rigged", "🦊🍕🚀", p)).toBe("Rigged minmoji 🦊🍕🚀");
   });
 });
