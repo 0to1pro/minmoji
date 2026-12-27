@@ -26,7 +26,7 @@
     "VANITY_RARE_CENTS": "1500", // 2 emojis, per year
     // Optional: Stripe's no-code customer portal login link, shown to rare-code buyers so they
     // can cancel or update their card. "" hides it.
-    "STRIPE_PORTAL_URL": ""
+    "STRIPE_PORTAL_URL": "https://billing.stripe.com/p/login/cNicN5gQb2LfdeV2XgeQM00"
   },
 
   "d1_databases": [
