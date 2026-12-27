@@ -11,6 +11,7 @@ One Cloudflare Worker serves both the static site (`public/`) and the API, and s
 | `GET /<emojis>` | 302 to the stored URL, or the 404 page                               |
 | `GET /<emojis>+` | Peek page: shows where the link goes, with a Report button          |
 | `POST /api/reports` | `{"code": "🦊🍕🚀", "reason": "phishing"\|"malware"\|"spam"\|"other", "details"?: "…"}` |
+| `/terms`, `/privacy`, `/refunds` | Policy pages (`public/*.html`). Keep them true when the shop, logging or data handling changes |
 | `/api/vanity/*`, `POST /api/stripe/webhook` | The shop: see [The shop](#the-shop) |
 
 The worker runs in front of every request (`run_worker_first`). It 301s `www.minmoji.com` and `http://` to `https://minmoji.com`, sets security headers (CSP, HSTS, nosniff), and serves `public/` through the `ASSETS` binding.
