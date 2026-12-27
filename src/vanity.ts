@@ -73,3 +73,20 @@ export function prices(env: { VANITY_CURRENCY: string; VANITY_RIGGED_CENTS: stri
     rare: Number.parseInt(env.VANITY_RARE_CENTS, 10),
   };
 }
+
+/**
+ * What Stripe calls the purchase, at checkout and in its emails. A rare code's name carries its
+ * price: Stripe's renewal reminder shows the name but no amount, and the reminder has to say what
+ * will be charged and how often (/terms promises it, California requires it).
+ */
+export function productName(kind: VanityKind, code: string, p: Prices): string {
+  const { name, interval } = TIERS[kind];
+  if (!interval) return `${name} ${code}`;
+  const cents = p[kind];
+  const price = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: p.currency,
+    minimumFractionDigits: cents % 100 ? 2 : 0,
+  }).format(cents / 100);
+  return `${name} ${code} (${price} per ${interval})`;
+}
